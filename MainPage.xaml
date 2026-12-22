@@ -146,8 +146,8 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <RadioButton Checked="Idioma_Checked" Content="Detectar" GroupName="Idioma" IsChecked="True" Style="{StaticResource Casilla}" Tag="auto" />
-                            <RadioButton Grid.Column="1" Checked="Idioma_Checked" Content="Español" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="es" />
+                            <RadioButton Checked="Idioma_Checked" Content="Detectar" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="auto" />
+                            <RadioButton Grid.Column="1" Checked="Idioma_Checked" Content="Español" GroupName="Idioma" IsChecked="True" Style="{StaticResource Casilla}" Tag="es" />
                             <RadioButton Grid.Column="2" Checked="Idioma_Checked" Content="Inglés" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="en" />
                             <RadioButton Grid.Row="1" Checked="Idioma_Checked" Content="Portugués" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="pt" />
                             <RadioButton Grid.Row="1" Grid.Column="1" Checked="Idioma_Checked" Content="Francés" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="fr" />

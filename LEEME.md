@@ -22,8 +22,14 @@ Es lo único que usa internet: la app, una vez compilada, no se conecta a nada.
 | `ez-motor-compat.exe` | Lo mismo para procesadores antiguos; es más lento | MIT |
 | `modelo/ez-modelo.00X` | Modelo Whisper *small* multilingüe (q5_1), en 5 partes para que GitHub lo acepte | MIT |
 | `fuente/` | Código del motor, por si quieres recompilarlo | MIT |
+| `ez-voz.bin` | Detector de voz Silero: descarta silencios y ruido | MIT |
 
 Las 5 partes del modelo deben estar juntas. El código fuente de FFmpeg está en https://ffmpeg.org.
+
+## Más precisión
+
+`mejorar-precision.ps1` descarga una sola vez el modelo grande (574 MB) en `Motor/modelo-preciso`.
+La app lo usa si está ahí; si borras esa carpeta, vuelve al modelo rápido. Git la ignora porque supera el límite de GitHub.
 
 ## Código
 

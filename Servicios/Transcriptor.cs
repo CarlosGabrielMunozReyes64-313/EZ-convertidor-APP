@@ -25,7 +25,10 @@ public sealed class Transcriptor
         string carpeta = carpetaMotor ?? Path.Combine(AppContext.BaseDirectory, "Motor");
         _ffmpeg = Path.Combine(carpeta, "ffmpeg.exe");
         _motor = Path.Combine(carpeta, Avx2.IsSupported && Fma.IsSupported ? "ez-motor-avx2.exe" : "ez-motor-compat.exe");
-        _modelo = Path.Combine(carpeta, "modelo");
+
+        // Si está instalado el modelo grande (mejorar-precision.ps1), se usa ese.
+        string preciso = Path.Combine(carpeta, "modelo-preciso");
+        _modelo = File.Exists(Path.Combine(preciso, "ez-modelo.001")) ? preciso : Path.Combine(carpeta, "modelo");
     }
 
     public static int Hilos =>

@@ -26,7 +26,7 @@ public sealed partial class MainPage : Page
     private float[]? _picos;
     private double _avance;
     private double _fase;
-    private string _idioma = "auto";
+    private string _idioma = "es";
     private string _nombreSugerido = "transcripcion";
     private Window? _ventana;
     private CancellationTokenSource? _trabajo;

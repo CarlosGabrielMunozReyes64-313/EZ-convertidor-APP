@@ -38,7 +38,7 @@
     <Content Remove="Assets\Arte\**;Assets\Fuentes\**;Motor\**" />
     <None Remove="Assets\Arte\**;Assets\Fuentes\**;Motor\**" />
     <Content Include="Assets\Arte\**;Assets\Fuentes\**" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Motor\*.exe;Motor\modelo\**;Motor\licencias\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Motor\*.exe;Motor\ez-voz.bin;Motor\modelo\**;Motor\modelo-preciso\*.001;Motor\licencias\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!--

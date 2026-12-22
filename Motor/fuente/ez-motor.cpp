@@ -52,11 +52,42 @@ static bool es_fin(void * ctx) {
 }
 static void cerrar(void * ctx) { ((Partes *) ctx)->f.close(); }
 
+struct Sesion {
+    bool dicho = false;                              // idioma ya anunciado
+    bool filtrar = false;                            // hay detector de voz
+    std::vector<std::pair<int64_t, int64_t>> voz;    // tramos con voz, en ms
+    bool hay_voz(int64_t a, int64_t b) const {
+        if (!filtrar) return true;
+        for (auto & v : voz) if (a < v.second + 300 && b > v.first - 300) return true;
+        return false;
+    }
+};
+
+// Marca donde hay voz de verdad: sin esto, Whisper inventa frases en silencios y ruido.
+static void detectar_voz(const fs::path & ruta, const std::vector<float> & pcm, int hilos, Sesion & s) {
+    Partes partes; partes.rutas.push_back(ruta);
+    if (!fs::exists(ruta) || !partes.abrir()) return;
+    whisper_model_loader l{ &partes, leer, es_fin, cerrar };
+    auto cp = whisper_vad_default_context_params(); cp.n_threads = std::min(hilos, 4); cp.use_gpu = false;
+    whisper_vad_context * v = whisper_vad_init_with_params(&l, cp);
+    if (!v) return;
+    auto p = whisper_vad_default_params();
+    p.threshold = 0.35f; p.min_speech_duration_ms = 120; p.speech_pad_ms = 200;
+    if (whisper_vad_segments * g = whisper_vad_segments_from_samples(v, p, pcm.data(), (int) pcm.size())) {
+        for (int i = 0; i < whisper_vad_segments_n_segments(g); i++)
+            s.voz.emplace_back((int64_t)(whisper_vad_segments_get_segment_t0(g, i) * 10), (int64_t)(whisper_vad_segments_get_segment_t1(g, i) * 10));
+        s.filtrar = true;
+        whisper_vad_free_segments(g);
+    }
+    whisper_vad_free(v);
+}
+
 static void al_segmento(whisper_context * c, whisper_state * s, int nuevos, void * ud) {
-    bool & idioma = *(bool *) ud;
-    if (!idioma) { printf("L %s\n", whisper_lang_str(whisper_full_lang_id_from_state(s))); idioma = true; }
+    Sesion & ses = *(Sesion *) ud;
+    if (!ses.dicho) { printf("L %s\n", whisper_lang_str(whisper_full_lang_id_from_state(s))); ses.dicho = true; }
     const int n = whisper_full_n_segments_from_state(s);
     for (int i = n - nuevos; i < n; i++) {
+        if (!ses.hay_voz(whisper_full_get_segment_t0_from_state(s, i) * 10, whisper_full_get_segment_t1_from_state(s, i) * 10)) continue;
         std::string t = whisper_full_get_segment_text_from_state(s, i);
         for (char & ch : t) if (ch == '\n' || ch == '\r') ch = ' ';
         printf("S %lld %lld %s\n", (long long) whisper_full_get_segment_t0_from_state(s, i) * 10,
@@ -65,6 +96,17 @@ static void al_segmento(whisper_context * c, whisper_state * s, int nuevos, void
     fflush(stdout); (void) c;
 }
 static void al_progreso(whisper_context *, whisper_state *, int p, void *) { printf("P %d\n", p); fflush(stdout); }
+
+// Frases de muestra: le ensenan al modelo a escribir con tildes, comas y signos,
+// como se habla en una nota de voz. No aparecen en el resultado.
+static const char * muestra(const std::string & id) {
+    if (id == "es") return "Hola, ¿cómo estás? Que tengas un buen día. Bueno, ya quedó listo, entonces nos vemos mañana a las ocho. ¿Te parece?";
+    if (id == "en") return "Hi, how are you? Okay, that's done, so I'll see you tomorrow at eight. Does that work for you?";
+    if (id == "pt") return "Olá, tudo bem? Então, já ficou pronto, a gente se vê amanhã às oito. Pode ser?";
+    if (id == "fr") return "Bonjour, comment ça va ? Bon, c'est prêt, alors on se voit demain à huit heures. Ça te va ?";
+    if (id == "it") return "Ciao, come stai? Allora, è tutto pronto, ci vediamo domani alle otto. Va bene?";
+    return nullptr;
+}
 
 static int ejecutar(const fs::path & carpeta, const fs::path & audio, const std::string & idioma, int hilos) {
     Partes partes;
@@ -93,6 +135,10 @@ static int ejecutar(const fs::path & carpeta, const fs::path & audio, const std:
     if (pcm.empty()) { fprintf(stderr, "ERROR audio vacio\n"); return 5; }
     if (pcm.size() < 32000) pcm.resize(32000, 0.0f);   // whisper necesita algo mas de 1 s
 
+    Sesion ses;
+    detectar_voz(carpeta.parent_path() / "ez-voz.bin", pcm, hilos, ses);
+    if (ses.filtrar && ses.voz.empty()) { printf("P 100\nOK\n"); fflush(stdout); return 0; }
+
     whisper_model_loader l{ &partes, leer, es_fin, cerrar };
     auto cp = whisper_context_default_params(); cp.use_gpu = false;
     whisper_context * ctx = whisper_init_with_params(&l, cp);
@@ -101,11 +147,16 @@ static int ejecutar(const fs::path & carpeta, const fs::path & audio, const std:
     auto p = whisper_full_default_params(WHISPER_SAMPLING_BEAM_SEARCH);
     p.beam_search.beam_size = 5;
     p.n_threads = hilos;
-    p.language = idioma.c_str();
+    std::string id = idioma;
+    if (id == "auto" && whisper_pcm_to_mel(ctx, pcm.data(), (int) std::min(pcm.size(), (size_t) 480000), hilos) == 0) {
+        const int d = whisper_lang_auto_detect(ctx, 0, hilos, nullptr);
+        if (d >= 0) id = whisper_lang_str(d);
+    }
+    p.language = id.c_str();
+    p.initial_prompt = muestra(id);
     p.print_progress = p.print_realtime = p.print_timestamps = p.print_special = false;
     p.suppress_nst = true;
-    bool dicho = false;
-    p.new_segment_callback = al_segmento; p.new_segment_callback_user_data = &dicho;
+    p.new_segment_callback = al_segmento; p.new_segment_callback_user_data = &ses;
     p.progress_callback = al_progreso;
     const int r = whisper_full(ctx, p, pcm.data(), (int) pcm.size());
     whisper_free(ctx);
