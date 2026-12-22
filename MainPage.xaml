@@ -8,11 +8,265 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!--
-        This is the main content area of your application.
-        Add your UI elements here — for example, controls, layouts, and data-bound views.
-        Use 'dotnet new winui-page' to create additional pages and navigate to them via
-        the Frame in MainWindow (RootFrame).
-    -->
-    <Grid />
+    <Page.Resources>
+        <!-- Caja de texto sin fondos ni bordes propios: el marco lo pone el panel -->
+        <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+        <SolidColorBrush x:Key="TextControlForeground" Color="#F0FBFF" />
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#F0FBFF" />
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#F0FBFF" />
+        <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+    </Page.Resources>
+
+    <Grid
+        x:Name="Lienzo"
+        AllowDrop="True"
+        Background="{StaticResource Vacio}"
+        DragLeave="Lienzo_DragLeave"
+        DragOver="Lienzo_DragOver"
+        Drop="Lienzo_Drop">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Alta">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowHeight="800" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="Baja">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowHeight="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="Cabecera.Height" Value="120" />
+                        <Setter Target="Nombre.FontSize" Value="82" />
+                        <Setter Target="Porcentaje.FontSize" Value="44" />
+                        <Setter Target="PanelOnda.Height" Value="142" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Image Grid.RowSpan="2" Source="ms-appx:///Assets/Arte/fondo.jpg" Stretch="UniformToFill" />
+
+        <!-- Cabecera -->
+        <Grid x:Name="Cabecera" Height="196">
+            <Border>
+                <Border.Background>
+                    <ImageBrush AlignmentX="Right" ImageSource="ms-appx:///Assets/Arte/cabecera.jpg" Stretch="UniformToFill" />
+                </Border.Background>
+            </Border>
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="#B301030D" />
+                        <GradientStop Offset="0.45" Color="#6601030D" />
+                        <GradientStop Offset="0.62" Color="#0001030D" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <TextBlock
+                x:Name="Nombre"
+                Margin="26,0,0,14"
+                VerticalAlignment="Center"
+                AutomationProperties.HeadingLevel="Level1"
+                FontSize="116"
+                Style="{StaticResource Titular}"
+                Text="EZ CONVERTIDOR"
+                TextLineBounds="Tight"
+                TextTrimming="None" />
+            <!-- Regla de marcas -->
+            <Rectangle Height="16" VerticalAlignment="Bottom">
+                <Rectangle.Fill>
+                    <LinearGradientBrush MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="0,0" EndPoint="12,0">
+                        <GradientStop Offset="0" Color="#9BE6FF" />
+                        <GradientStop Offset="0.17" Color="#9BE6FF" />
+                        <GradientStop Offset="0.17" Color="#009BE6FF" />
+                        <GradientStop Offset="1" Color="#009BE6FF" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Border Height="3" VerticalAlignment="Bottom" Background="{StaticResource Electrico}" />
+        </Grid>
+
+        <!-- Cuerpo -->
+        <Grid Grid.Row="1" Margin="22" ColumnSpacing="18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="388" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Entrada -->
+            <Grid RowSpacing="18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ContentControl Style="{StaticResource Panel}">
+                    <Grid>
+                        <Border>
+                            <Border.Background>
+                                <ImageBrush AlignmentY="Top" ImageSource="ms-appx:///Assets/Arte/zona.jpg" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="VeloSoltar" Background="{StaticResource Electrico}" Opacity="0" />
+                        <StackPanel Margin="20,0,20,20" VerticalAlignment="Bottom" Spacing="12">
+                            <TextBlock
+                                x:Name="Invitacion"
+                                FontSize="40"
+                                LineHeight="42"
+                                LineStackingStrategy="BlockLineHeight"
+                                Style="{StaticResource Titular}"
+                                Text="SUELTA TU AUDIO AQUÍ"
+                                TextTrimming="None"
+                                TextWrapping="WrapWholeWords" />
+                            <TextBlock Style="{StaticResource Cuerpo}" Text="MP3, WAV, M4A, OGG, OPUS, FLAC, WMA, AMR, notas de voz y videos." />
+                            <Button x:Name="BotonElegir" Click="BotonElegir_Click" Content="Elegir archivo" Style="{StaticResource BotonMalla}" />
+                        </StackPanel>
+                    </Grid>
+                </ContentControl>
+
+                <ContentControl Grid.Row="1" Style="{StaticResource Panel}">
+                    <StackPanel Margin="16,12,16,16" Spacing="10">
+                        <TextBlock FontSize="24" Style="{StaticResource Titular}" Text="IDIOMA DEL AUDIO" />
+                        <Grid x:Name="Idiomas" ColumnSpacing="6" RowSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <RadioButton Checked="Idioma_Checked" Content="Detectar" GroupName="Idioma" IsChecked="True" Style="{StaticResource Casilla}" Tag="auto" />
+                            <RadioButton Grid.Column="1" Checked="Idioma_Checked" Content="Español" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="es" />
+                            <RadioButton Grid.Column="2" Checked="Idioma_Checked" Content="Inglés" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="en" />
+                            <RadioButton Grid.Row="1" Checked="Idioma_Checked" Content="Portugués" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="pt" />
+                            <RadioButton Grid.Row="1" Grid.Column="1" Checked="Idioma_Checked" Content="Francés" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="fr" />
+                            <RadioButton Grid.Row="1" Grid.Column="2" Checked="Idioma_Checked" Content="Italiano" GroupName="Idioma" Style="{StaticResource Casilla}" Tag="it" />
+                        </Grid>
+                    </StackPanel>
+                </ContentControl>
+            </Grid>
+
+            <!-- Resultado -->
+            <Grid Grid.Column="1" RowSpacing="18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- La onda del audio es la barra de progreso: se enciende a medida que se transcribe -->
+                <ContentControl x:Name="PanelOnda" Height="164" Style="{StaticResource Panel}">
+                    <Grid Margin="18,10,18,12" ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            x:Name="Estado"
+                            AutomationProperties.LiveSetting="Polite"
+                            FontFamily="{StaticResource FuenteNegrita}"
+                            Foreground="{StaticResource Hielo}"
+                            Style="{StaticResource Cuerpo}"
+                            Text="Esperando un audio"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                        <Canvas x:Name="Onda" Grid.Row="1" Margin="0,8,0,0" SizeChanged="Onda_SizeChanged" />
+                        <StackPanel Grid.RowSpan="2" Grid.Column="1" MinWidth="150" VerticalAlignment="Center" Spacing="6">
+                            <TextBlock
+                                x:Name="Porcentaje"
+                                HorizontalAlignment="Right"
+                                FontSize="64"
+                                Style="{StaticResource Titular}"
+                                Text="0%"
+                                TextLineBounds="Tight" />
+                            <TextBlock x:Name="Tiempo" HorizontalAlignment="Right" Style="{StaticResource Cuerpo}" Text="00:00" />
+                            <Button
+                                x:Name="BotonCancelar"
+                                MinHeight="36"
+                                Padding="14,4,14,6"
+                                Click="BotonCancelar_Click"
+                                Content="Cancelar"
+                                FontSize="18"
+                                Style="{StaticResource BotonMalla}"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                </ContentControl>
+
+                <ContentControl Grid.Row="1" Style="{StaticResource Panel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Height="54">
+                            <Border>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="ms-appx:///Assets/Arte/malla.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border Background="{StaticResource Vacio}" Opacity="0.55" />
+                            <Border BorderBrush="{StaticResource Electrico}" BorderThickness="0,0,0,3" />
+                            <TextBlock Margin="22,0,0,2" VerticalAlignment="Center" FontSize="30" Style="{StaticResource Titular}" Text="TEXTO" />
+                            <TextBlock
+                                x:Name="Cuenta"
+                                Margin="0,0,22,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource FuenteNegrita}"
+                                Foreground="{StaticResource Destello}"
+                                Style="{StaticResource Cuerpo}" />
+                        </Grid>
+                        <TextBlock
+                            x:Name="Vacia"
+                            Grid.Row="1"
+                            Margin="26,20,26,0"
+                            FontSize="18"
+                            Style="{StaticResource Cuerpo}"
+                            Text="Lo que se diga en el audio aparecerá aquí. Después podrás corregirlo, copiarlo o descargarlo." />
+                        <TextBox
+                            x:Name="Texto"
+                            Grid.Row="1"
+                            Padding="26,18,26,18"
+                            VerticalAlignment="Stretch"
+                            AcceptsReturn="True"
+                            AutomationProperties.Name="Texto transcrito"
+                            FontFamily="{StaticResource FuenteTexto}"
+                            FontSize="18"
+                            IsReadOnly="True"
+                            IsSpellCheckEnabled="False"
+                            PointerEntered="Texto_PointerEntered"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectionHighlightColor="{StaticResource Cobalto}"
+                            TextChanged="Texto_TextChanged"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </ContentControl>
+
+                <Grid Grid.Row="2" ColumnSpacing="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BotonDescargar" Click="BotonDescargar_Click" Content="Descargar TXT" IsEnabled="False" Style="{StaticResource BotonLuz}" />
+                    <Button x:Name="BotonCopiar" Grid.Column="1" Click="BotonCopiar_Click" Content="Copiar todo" IsEnabled="False" Style="{StaticResource BotonMalla}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
 </Page>

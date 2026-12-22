@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Colores: del vacío al destello -->
+    <SolidColorBrush x:Key="Vacio" Color="#01030D" />
+    <SolidColorBrush x:Key="Abismo" Color="#E6020822" />
+    <SolidColorBrush x:Key="Marino" Color="#0A1F66" />
+    <SolidColorBrush x:Key="Cobalto" Color="#1F55E0" />
+    <SolidColorBrush x:Key="Electrico" Color="#48B6FF" />
+    <SolidColorBrush x:Key="Hielo" Color="#9BE6FF" />
+    <SolidColorBrush x:Key="Destello" Color="#F0FBFF" />
+    <SolidColorBrush x:Key="Niebla" Color="#B4CCF5" />
+
+    <FontFamily x:Key="FuenteTitular">ms-appx:///Assets/Fuentes/EZTitular.ttf#EZ Titular</FontFamily>
+    <FontFamily x:Key="FuenteTexto">ms-appx:///Assets/Fuentes/EZTexto.ttf#EZ Texto</FontFamily>
+    <FontFamily x:Key="FuenteNegrita">ms-appx:///Assets/Fuentes/EZTextoNegrita.ttf#EZ Texto Negrita</FontFamily>
+
+    <Style x:Key="Titular" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteTitular}" />
+        <Setter Property="Foreground" Value="{StaticResource Destello}" />
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="Cuerpo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteTexto}" />
+        <Setter Property="Foreground" Value="{StaticResource Niebla}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextWrapping" Value="WrapWholeWords" />
+    </Style>
+
+    <!-- Panel: doble marco recto con escuadras en las cuatro esquinas -->
+    <Style x:Key="Panel" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="{StaticResource Abismo}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ContentPresenter
+                            Margin="7"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}" />
+                        <Border
+                            BorderBrush="{StaticResource Cobalto}"
+                            BorderThickness="2"
+                            IsHitTestVisible="False" />
+                        <Border
+                            Margin="6"
+                            BorderBrush="{StaticResource Marino}"
+                            BorderThickness="1"
+                            IsHitTestVisible="False" />
+                        <Border Width="30" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" BorderBrush="{StaticResource Hielo}" BorderThickness="5,5,0,0" IsHitTestVisible="False" />
+                        <Border Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top" BorderBrush="{StaticResource Hielo}" BorderThickness="0,5,5,0" IsHitTestVisible="False" />
+                        <Border Width="30" Height="30" HorizontalAlignment="Left" VerticalAlignment="Bottom" BorderBrush="{StaticResource Hielo}" BorderThickness="5,0,0,5" IsHitTestVisible="False" />
+                        <Border Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" BorderBrush="{StaticResource Hielo}" BorderThickness="0,0,5,5" IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botón principal: bloque de luz sólida -->
+    <Style x:Key="BotonLuz" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteTitular}" />
+        <Setter Property="FontSize" Value="27" />
+        <Setter Property="Foreground" Value="{StaticResource Vacio}" />
+        <Setter Property="Background" Value="{StaticResource Hielo}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Destello}" />
+        <Setter Property="Padding" Value="22,10,22,12" />
+        <Setter Property="MinHeight" Value="62" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{StaticResource Destello}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="{StaticResource Vacio}" />
+        <Setter Property="FocusVisualMargin" Value="-4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Raiz" Background="{TemplateBinding Background}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Raiz.Background" Value="{StaticResource Destello}" />
+                                        <Setter Target="Filo.BorderThickness" Value="0,0,0,10" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Raiz.Background" Value="{StaticResource Electrico}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Raiz.Background" Value="{StaticResource Marino}" />
+                                        <Setter Target="Rotulo.Foreground" Value="{StaticResource Niebla}" />
+                                        <Setter Target="Raiz.Opacity" Value="0.7" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Filo" BorderBrush="{StaticResource Cobalto}" BorderThickness="0,0,0,6" />
+                        <ContentPresenter
+                            x:Name="Rotulo"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botón secundario: recorte de la malla celular con marco -->
+    <Style x:Key="BotonMalla" TargetType="Button" BasedOn="{StaticResource BotonLuz}">
+        <Setter Property="Foreground" Value="{StaticResource Destello}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Raiz" Background="{StaticResource Vacio}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Velo.Opacity" Value="0.3" />
+                                        <Setter Target="Marco.BorderBrush" Value="{StaticResource Destello}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Velo.Background" Value="{StaticResource Cobalto}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Velo.Opacity" Value="0.85" />
+                                        <Setter Target="Marco.BorderBrush" Value="{StaticResource Marino}" />
+                                        <Setter Target="Rotulo.Foreground" Value="{StaticResource Niebla}" />
+                                        <Setter Target="Raiz.Opacity" Value="0.7" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border>
+                            <Border.Background>
+                                <ImageBrush ImageSource="ms-appx:///Assets/Arte/malla.jpg" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="Velo" Background="{StaticResource Vacio}" Opacity="0.58" />
+                        <Border x:Name="Marco" BorderBrush="{StaticResource Electrico}" BorderThickness="3" />
+                        <ContentPresenter
+                            x:Name="Rotulo"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Selector de idioma: casilla recta que se enciende -->
+    <Style x:Key="Casilla" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteNegrita}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource Niebla}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{StaticResource Destello}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Raiz" Background="{StaticResource Vacio}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Marco.BorderBrush" Value="{StaticResource Hielo}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Raiz.Opacity" Value="0.55" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Raiz.Background" Value="{StaticResource Electrico}" />
+                                        <Setter Target="Rotulo.Foreground" Value="{StaticResource Vacio}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Marco" BorderBrush="{StaticResource Cobalto}" BorderThickness="2" />
+                        <ContentPresenter
+                            x:Name="Rotulo"
+                            Margin="6,4"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
