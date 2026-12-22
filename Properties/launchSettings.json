@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MiApp (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MiApp (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
